@@ -1,0 +1,11 @@
+#!/bin/bash
+# Supervisor: start Apple container services and keep chavanni-web running.
+# launchd (KeepAlive) restarts this script if it ever exits.
+set -u
+export PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+container system start
+while true; do
+  state=$(container list --all 2>/dev/null | awk '$1=="chavanni-web"{print $5}')
+  [ "$state" = "running" ] || container start chavanni-web
+  sleep 30
+done
